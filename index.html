@@ -772,7 +772,11 @@ function renderScheduleItems(result){
 function getHours(){
   const start=$('startHour').value||savedStart;
   const end=$('endHour').value||savedEnd;
-  return {start,end};
+
+  return {
+    start:toMinutes(start),
+    end:toMinutes(end)
+  };
 }
 
 function renderHomePlan(){
