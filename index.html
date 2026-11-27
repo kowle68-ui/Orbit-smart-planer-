@@ -726,14 +726,18 @@ function createSmartPlan(start,finish){
   }
 
   return {
-    items:result,
-    scheduled,
-    skipped:pending.length-scheduled,
-    breaks,
-    totalMinutes:result
-      .filter(x=>x.type==='task')
-      .reduce((sum,x)=>sum+x.duration,0)
-  };
+
+  items:result,
+  result:result,
+  pending:pending.length,
+  scheduled,
+  skipped:pending.length-scheduled,
+  breaks,
+  totalMinutes:result
+    .filter(x=>x.type==='task')
+    .reduce((sum,x)=>sum+x.duration,0)
+};
+
   }
 function renderScheduleItems(result){
   if(!result.length)return '<div class="empty">No hay actividades para mostrar.</div>';
