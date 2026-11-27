@@ -613,49 +613,128 @@ function renderGoals(){
 }
 
 function taskScore(task){
-  const priorityPoints={Alta:30,Media:20,Baja:10};
   const days=daysUntil(task.date);
-  let deadlinePoints=0;
+  const priority={Alta:30,Media:20,Baja:10}[task.priority]||10;
 
-  if(days<0)deadlinePoints=60+Math.min(30,Math.abs(days)*3);
-  else if(days===0)deadlinePoints=55;
-  else if(days===1)deadlinePoints=40;
-  else if(days<=3)deadlinePoints=28;
-  else if(days<=7)deadlinePoints=15;
+  // La fecha tiene más peso que la prioridad.
+  if(days<0)return 100+Math.min(30,Math.abs(days)*3)+priority;
+  if(days===0)return 70+priority;
 
-  return priorityPoints[task.priority]+deadlinePoints;
+  return 0;
 }
 
 function taskReason(task){
   const days=daysUntil(task.date);
-  let reason='Tiene prioridad '+task.priority.toLowerCase()+'.';
 
-  if(days<0)reason='Está vencida: conviene atenderla cuanto antes.';
-  else if(days===0)reason='Vence hoy, por eso tiene mayor urgencia.';
-  else if(days===1)reason='Vence mañana, conviene adelantarla.';
-  else if(days<=3)reason='Su fecha límite está cerca.';
-  else if(days<=7)reason='Tiene una fecha límite próxima.';
+  const due=days<0?'Está atrasada':
+    days===0?'Vence hoy':
+    days===1?'Vence mañana':`Vence en ${days} días`;
 
-  if(task.priority==='Alta')reason+=' Además, tiene prioridad alta.';
-  return reason;
+  return `${due}. Prioridad ${task.priority.toLowerCase()}.`;
 }
 
 function findFreeSlot(start,duration,finish,busy){
   let candidate=start;
-  let attempts=0;
 
-  while(candidate+duration<=finish&&attempts<busy.length+3){
+  while(candidate+duration<=finish){
     const conflict=busy.find(b=>
       candidate<b.end&&candidate+duration>b.start
     );
 
     if(!conflict)return candidate;
+
     candidate=conflict.end;
-    attempts++;
   }
+
   return null;
 }
 
+function createSmartPlan(start,finish){
+
+  // Solo se incluyen tareas vencidas o que vencen hoy.
+  const pending=tasks
+    .filter(t=>!t.done&&daysUntil(t.date)<=0)
+    .map(t=>({...t,score:taskScore(t)}))
+    .sort((a,b)=>b.score-a.score);
+
+  const busy=blocks
+    .filter(b=>b.date===today()&&!b.done)
+    .map(b=>({
+      title:b.title,
+      start:toMinutes(b.start),
+      end:toMinutes(b.start)+b.duration
+    }))
+    .sort((a,b)=>a.start-b.start);
+
+  const result=[];
+  let current=start;
+  let work=0;
+  let breaks=0;
+  let scheduled=0;
+
+  for(const task of pending){
+
+    const duration=Math.max(5,Number(task.minutes)||30);
+
+    // Descanso después de cada 60 minutos acumulados.
+    if(work>=60){
+
+      const pause=findFreeSlot(current,15,finish,busy);
+
+      if(pause!==null){
+        current=pause;
+
+        result.push({
+          type:'break',
+          title:'Pausa de descanso',
+          start:current,
+          duration:15
+        });
+
+        current+=15;
+        work=0;
+        breaks++;
+      }
+    }
+
+    const slot=findFreeSlot(current,duration,finish,busy);
+
+    if(slot===null){
+      result.push({
+        type:'skipped',
+        title:task.title,
+        reason:'No hay espacio suficiente dentro del horario disponible.'
+      });
+      continue;
+    }
+
+    current=slot;
+
+    result.push({
+      type:'task',
+      title:task.title,
+      start:current,
+      duration,
+      priority:task.priority,
+      reason:taskReason(task),
+      taskId:task.id
+    });
+
+    current+=duration;
+    work+=duration;
+    scheduled++;
+  }
+
+  return {
+    items:result,
+    scheduled,
+    skipped:pending.length-scheduled,
+    breaks,
+    totalMinutes:result
+      .filter(x=>x.type==='task')
+      .reduce((sum,x)=>sum+x.duration,0)
+  };
+  }
 function createSmartPlan(start,end){
   const finish=toMinutes(end);
   let current=toMinutes(start);
