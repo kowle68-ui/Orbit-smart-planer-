@@ -818,23 +818,20 @@ function refreshHomePlan(){
 function generatePlan(){
   const {start,end}=getHours();
 
-  const startMin=toMinutes(start);
-  const endMin=toMinutes(end);
-
-  if(endMin<=startMin){
+  if(end<=start){
     alert('La hora de fin debe ser posterior al inicio.');
     return;
   }
 
-  savedStart=start;
-  savedEnd=end;
+  // Guardamos las horas originales en formato HH:MM.
+  savedStart=$('startHour').value;
+  savedEnd=$('endHour').value;
 
-  localStorage.setItem('orbitStartHour',start);
-  localStorage.setItem('orbitEndHour',end);
+  localStorage.setItem('orbitStartHour',savedStart);
+  localStorage.setItem('orbitEndHour',savedEnd);
 
-  // Enviamos minutos al algoritmo, no textos de hora.
-  const plan=createSmartPlan(startMin,endMin);
-
+  // start y end YA están expresados en minutos.
+  const plan=createSmartPlan(start,end);
   const result=plan.items;
 
   $('assistantResult').innerHTML=`
