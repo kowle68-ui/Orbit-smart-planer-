@@ -817,6 +817,7 @@ function refreshHomePlan(){
 
 function generatePlan(){
   const {start,end}=getHours();
+
   const startMin=toMinutes(start);
   const endMin=toMinutes(end);
 
@@ -827,11 +828,14 @@ function generatePlan(){
 
   savedStart=start;
   savedEnd=end;
+
   localStorage.setItem('orbitStartHour',start);
   localStorage.setItem('orbitEndHour',end);
 
-  const plan=createSmartPlan(start,end);
-  const result=plan.result;
+  // Enviamos minutos al algoritmo, no textos de hora.
+  const plan=createSmartPlan(startMin,endMin);
+
+  const result=plan.items;
 
   $('assistantResult').innerHTML=`
     <div class="plan-header">
@@ -839,16 +843,32 @@ function generatePlan(){
         <span class="eyebrow">DAILY PLAN / ${today()}</span>
         <h3 style="margin:5px 0">Tu jornada sugerida</h3>
       </div>
-      <span class="pill">${plan.scheduled} tareas ubicadas</span>
+      <span class="pill">${plan.scheduled} tareas organizadas</span>
     </div>
+
     <div class="grid three" style="margin-bottom:17px">
-      <div class="note"><strong>${plan.work}</strong><br>minutos de trabajo</div>
-      <div class="note"><strong>${plan.breaks}</strong><br>pausas sugeridas</div>
-      <div class="note"><strong>${plan.skipped.length}</strong><br>tareas sin horario</div>
+      <div class="note">
+        <strong>${plan.totalMinutes}</strong><br>
+        minutos de trabajo
+      </div>
+      <div class="note">
+        <strong>${plan.breaks}</strong><br>
+        pausas sugeridas
+      </div>
+      <div class="note">
+        <strong>${plan.skipped}</strong><br>
+        tareas sin horario
+      </div>
     </div>
-    ${result.length?renderScheduleItems(result):'<div class="empty">No hay tareas pendientes para planificar.</div>'}
+
+    ${result.length
+      ?renderScheduleItems(result)
+      :'<div class="empty">No hay tareas pendientes para planificar.</div>'
+    }
+
     <p class="muted" style="margin-top:17px">
-      La sugerencia se calcula con tus tareas pendientes, prioridades, fechas límite y bloques ocupados de hoy.
+      La sugerencia se calcula con tus tareas pendientes,
+      prioridades, fechas límite y bloques ocupados de hoy.
     </p>
   `;
 
