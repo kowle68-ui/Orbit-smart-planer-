@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBIT — Smart Planner</title>
+<style>
+:root {
+  --navy:#182B49;
+  --blue:#5279D8;
+  --sky:#A9C9F5;
+  --lav:#D9D5F5;
+  --bg:#F5F7FC;
+  --white:#FFFFFF;
+  --muted:#78849A;
+  --line:#E7EBF3;
+  --green:#4A9B7A;
+  --shadow:0 5px 22px #24395c0b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--navy);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header{
+  background:white;border-bottom:1px solid var(--line);
+  padding:15px 5%;display:flex;align-items:center;
+  justify-content:space-between;gap:18px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:5;
+}
+.logo{font-size:23px;font-weight:850;letter-spacing:2px}
+.logo span{color:var(--blue)}
+nav{display:flex;gap:5px;flex-wrap:wrap}
+nav button{
+  border:0;background:transparent;color:var(--muted);
+  padding:10px 12px;border-radius:10px;cursor:pointer;
+  font-size:13px;font-weight:650;
+}
+nav button.active,nav button:hover{
+  background:#EDF2FF;color:var(--blue)
+}
+main{max-width:1150px;margin:auto;padding:35px 5% 65px}
+h1{font-size:29px;margin:0 0 7px}
+.subtitle{color:var(--muted);margin:0 0 27px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{
+  background:white;border:1px solid var(--line);
+  border-radius:17px;padding:21px;box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 16px;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}
+.stat{padding:18px}
+.stat strong{font-size:26px;display:block;margin-bottom:5px}
+.stat small{color:var(--muted)}
+button,.btn{font:inherit}
+.primary{
+  background:var(--blue);color:white;border:0;border-radius:10px;
+  padding:11px 16px;font-weight:650;cursor:pointer;
+}
+.secondary{
+  background:#EDF2FF;color:var(--blue);border:0;
+  border-radius:9px;padding:9px 12px;cursor:pointer;
+}
+input,select{
+  width:100%;padding:11px 12px;border:1px solid var(--line);
+  border-radius:10px;background:white;color:var(--navy);
+  outline:none;min-width:0;
+}
+input:focus,select:focus{border-color:var(--blue)}
+.form{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}
+.form>*{flex:1}
+.item{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 0;border-bottom:1px solid var(--line);
+}
+.item:last-child{border:0}
+.item .details{flex:1;min-width:0}
+.item small{display:block;color:var(--muted);margin-top:4px}
+.item.done .details strong{text-decoration:line-through;color:var(--muted)}
+.item input[type=checkbox]{width:17px;flex:none}
+.delete{border:0;background:transparent;color:#B36D78;cursor:pointer}
+.progress{height:8px;background:#EDF0F7;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:var(--blue);border-radius:20px}
+.muted{color:var(--muted);font-size:13px}
+.section{display:none}
+.section.active{display:block}
+.welcome{
+  background:linear-gradient(120deg,#182B49,#5279D8);
+  color:white;border-radius:19px;padding:25px;margin-bottom:20px;
+}
+.welcome p{color:#DCE6FA;margin:8px 0 0;font-size:14px}
+.badge{
+  display:inline-block;background:#EDF2FF;color:var(--blue);
+  padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700;
+}
+.schedule{padding:13px;border-left:3px solid var(--sky);background:#F8FAFF;margin:10px 0;border-radius:8px}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
+@media(max-width:700px){
+ header{padding:13px 4%}
+ nav{width:100%;overflow-x:auto;flex-wrap:nowrap}
+ nav button{white-space:nowrap}
+ main{padding:25px 4%}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .grid{grid-template-columns:1fr}
+ h1{font-size:25px}
+ .form>*{flex-basis:100%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">OR<span>BIT</span> ✦</div>
+  <nav id="nav">
+    <button class="active" data-page="home">Inicio</button>
+    <button data-page="tasks">Tareas</button>
+    <button data-page="calendar">Calendario</button>
+    <button data-page="plan">Planificación</button>
+    <button data-page="goals">Objetivos</button>
+    <button data-page="assistant">Asistente</button>
+    <button data-page="stats">Estadísticas</button>
+  </nav>
+</header>
+
+<main>
+<section id="home" class="section active">
+  <div class="welcome">
+    <span class="badge">TU ESPACIO PERSONAL</span>
+    <h1>Un día a la vez. ✦</h1>
+    <p>Organizá tus ideas, prioridades y objetivos con ORBIT.</p>
+  </div>
+  <div class="stats">
+    <div class="card stat"><strong id="totalTasks">0</strong><small>Tareas totales</small></div>
+    <div class="card stat"><strong id="doneTasks">0</strong><small>Completadas</small></div>
+    <div class="card stat"><strong id="pendingTasks">0</strong><small>Pendientes</small></div>
+    <div class="card stat"><strong id="goalCount">0</strong><small>Objetivos</small></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <h3>Tu progreso</h3>
+      <div class="progress"><span id="homeProgress" style="width:0%"></span></div>
+      <p class="muted" id="progressText">Todavía no hay tareas registradas.</p>
+    </div>
+    <div class="card">
+      <h3>Próximas tareas</h3>
+      <div id="upcoming"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tasks" class="section">
+  <h1>Mis tareas</h1>
+  <p class="subtitle">Todo lo que necesitás hacer, en un solo lugar.</p>
+  <div class="card">
+    <div class="form">
+      <input id="taskName" placeholder="¿Qué tenés que hacer?">
+      <select id="taskPriority">
+        <option value="Alta">Prioridad alta</option>
+        <option value="Media" selected>Prioridad media</option>
+        <option value="Baja">Prioridad baja</option>
+      </select>
+      <input id="taskDate" type="date">
+      <input id="taskTime" type="number" min="5" value="30" placeholder="Minutos">
+      <button class="primary" onclick="addTask()">+ Añadir</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+</section>
+
+<section id="calendar" class="section">
+  <h1>Calendario</h1>
+  <p class="subtitle">Tus tareas organizadas por fecha.</p>
+  <div class="card">
+    <input id="calendarDate" type="date" onchange="renderCalendar()">
+    <div id="calendarList" style="margin-top:18px"></div>
+  </div>
+</section>
+
+<section id="plan" class="section">
+  <h1>Mi planificación</h1>
+  <p class="subtitle">Organizá tu día en bloques de tiempo.</p>
+  <div class="card">
+    <div class="form">
+      <input id="blockName" placeholder="Nombre del bloque">
+      <input id="blockDate" type="date">
+      <input id="blockStart" type="time" value="09:00">
+      <input id="blockDuration" type="number" min="5" value="60" placeholder="Duración (min)">
+      <button class="primary" onclick="addBlock()">+ Añadir bloque</button>
+    </div>
+    <div id="blockList"></div>
+  </div>
+</section>
+
+<section id="goals" class="section">
+  <h1>Mis objetivos</h1>
+  <p class="subtitle">Las grandes metas también empiezan con pequeños pasos.</p>
+  <div class="card">
+    <div class="form">
+      <input id="goalName" placeholder="Nombre del objetivo">
+      <input id="goalTarget" type="number" min="1" value="10" placeholder="Meta">
+      <input id="goalUnit" placeholder="Unidad (ej. sesiones)">
+      <button class="primary" onclick="addGoal()">+ Crear objetivo</button>
+    </div>
+    <div id="goalList"></div>
+  </div>
+</section>
+
+<section id="assistant" class="section">
+  <h1>Asistente ORBIT ✦</h1>
+  <p class="subtitle">Un plan sugerido según prioridades, fechas y tiempo disponible.</p>
+  <div class="card">
+    <h3>Configuración de tu jornada</h3>
+    <div class="form">
+      <label class="muted">Inicio<input id="startHour" type="time" value="09:00"></label>
+      <label class="muted">Fin<input id="endHour" type="time" value="18:00"></label>
+    </div>
+    <button class="primary" onclick="generatePlan()">Generar mi planificación ✦</button>
+    <div id="assistantResult" style="margin-top:20px"></div>
+    <p class="muted">ORBIT utiliza un algoritmo local de organización por prioridades y vencimientos. No requiere una API externa de inteligencia artificial.</p>
+  </div>
+</section>
+
+<section id="stats" class="section">
+  <h1>Estadísticas</h1>
+  <p class="subtitle">Conocé tu progreso y actividad.</p>
+  <div class="stats">
+    <div class="card stat"><strong id="statDone">0</strong><small>Tareas completadas</small></div>
+    <div class="card stat"><strong id="statRate">0%</strong><small>Finalización</small></div>
+    <div class="card stat"><strong id="statMinutes">0</strong><small>Minutos estimados</small></div>
+    <div class="card stat"><strong id="statGoals">0</strong><small>Objetivos activos</small></div>
+  </div>
+  <div class="card">
+    <h3>Progreso general</h3>
+    <div class="progress"><span id="statsProgress" style="width:0%"></span></div>
+    <p class="muted" id="statsText"></p>
+    <div id="priorityStats"></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString('en-CA');
+let tasks = JSON.parse(localStorage.getItem('orbitTasks') || '[]');
+let goals = JSON.parse(localStorage.getItem('orbitGoals') || '[]');
+let blocks = JSON.parse(localStorage.getItem('orbitBlocks') || '[]');
+
+function save(){
+  localStorage.setItem('orbitTasks',JSON.stringify(tasks));
+  localStorage.setItem('orbitGoals',JSON.stringify(goals));
+  localStorage.setItem('orbitBlocks',JSON.stringify(blocks));
+  render();
+}
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showPage(id){
+  document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));
+  if(id==='calendar')renderCalendar();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function addTask(){
+  const title=$('taskName').value.trim();
+  if(!title)return alert('Escribí el nombre de la tarea.');
+  tasks.push({id:Date.now(),title,priority:$('taskPriority').value,date:$('taskDate').value||today(),minutes:Math.max(5,Number($('taskTime').value)||30),done:false});
+  $('taskName').value='';save();
+}
+function toggleTask(id){
+  tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);save();
+}
+function deleteTask(id){
+  tasks=tasks.filter(t=>t.id!==id);save();
+}
+function renderTasks(){
+  $('taskList').innerHTML=tasks.length?tasks.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`
+  <div class="item ${t.done?'done':''}">
+    <input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})">
+    <div class="details"><strong>${escapeHTML(t.title)}</strong><small>${t.date} · ${t.minutes} min · ${t.priority}</small></div>
+    <button class="delete" onclick="deleteTask(${t.id})">Eliminar</button>
+  </div>`).join(''):'<div class="empty">Todavía no agregaste tareas.</div>';
+}
+function renderCalendar(){
+  const date=$('calendarDate').value||today();
+  $('calendarList').innerHTML=tasks.filter(t=>t.date===date).map(t=>`<div class="item"><span>${t.done?'✓':'○'}</span><div class="details"><strong>${escapeHTML(t.title)}</strong><small>${t.priority} · ${t.minutes} minutos</small></div></div>`).join('')||'<div class="empty">No hay tareas para esta fecha.</div>';
+}
+function addBlock(){
+  const title=$('blockName').value.trim();
+  if(!title)return alert('Escribí un nombre para el bloque.');
+  blocks.push({id:Date.now(),title,date:$('blockDate').value||today(),start:$('blockStart').value||'09:00',duration:Math.max(5,Number($('blockDuration').value)||60),done:false});
+  $('blockName').value='';save();
+}
+function renderBlocks(){
+  const list=blocks.slice().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  $('blockList').innerHTML=list.map(b=>`<div class="item"><div class="details"><strong>${escapeHTML(b.title)}</strong><small>${b.date} · ${b.start} · ${b.duration} minutos</small></div><button class="secondary" onclick="toggleBlock(${b.id})">${b.done?'Reabrir':'Completar'}</button><button class="delete" onclick="deleteBlock(${b.id})">×</button></div>`).join('')||'<div class="empty">No hay bloques todavía.</div>';
+}
+function toggleBlock(id){blocks=blocks.map(b=>b.id===id?{...b,done:!b.done}:b);save()}
+function deleteBlock(id){blocks=blocks.filter(b=>b.id!==id);save()}
+function addGoal(){
+  const title=$('goalName').value.trim(),target=Number($('goalTarget').value);
+  if(!title||target<=0)return alert('Completá el nombre y una meta válida.');
+  goals.push({id:Date.now(),title,target,current:0,unit:$('goalUnit').value||'pasos'});
+  $('goalName').value='';save();
+}
+function changeGoal(id,n){
+  goals=goals.map(g=>g.id===id?{...g,current:Math.max(0,Math.min(g.target,g.current+n))}:g);save();
+}
+function deleteGoal(id){goals=goals.filter(g=>g.id!==id);save()}
+function renderGoals(){
+  $('goalList').innerHTML=goals.map(g=>{
+    const p=Math.round(g.current/g.target*100);
+    return `<div style="padding:15px 0;border-bottom:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;gap:10px"><strong>${escapeHTML(g.title)}</strong><span>${p}%</span></div>
+    <div class="progress"><span style="width:${p}%"></span></div>
+    <div class="item"><small>${g.current} / ${g.target} ${escapeHTML(g.unit)}</small><div style="flex:1"></div>
+    <button class="secondary" onclick="changeGoal(${g.id},-1)">−</button>
+    <button class="secondary" onclick="changeGoal(${g.id},1)">+</button>
+    <button class="delete" onclick="deleteGoal(${g.id})">×</button></div></div>`;
+  }).join('')||'<div class="empty">Todavía no tenés objetivos.</div>';
+}
+function generatePlan(){
+  let start=$('startHour').value,end=$('endHour').value;
+  let toMin=s=>Number(s.slice(0,2))*60+Number(s.slice(3,5));
+  let current=toMin(start),finish=toMin(end);
+  if(finish<=current)return alert('La hora de fin debe ser posterior al inicio.');
+  const priority={Alta:50,Media:30,Baja:10};
+  const pending=tasks.filter(t=>!t.done).map(t=>{
+    let days=Math.round((new Date(t.date+'T12:00:00')-new Date(today()+'T12:00:00'))/86400000);
+    let deadline=days<=0?40:days===1?30:days<=3?20:days<=7?10:0;
+    return {...t,score:priority[t.priority]+deadline};
+  }).sort((a,b)=>b.score-a.score);
+  let result=[],work=0,breaks=0;
+  for(const t of pending){
+    if(current+t.minutes>finish)continue;
+    if(work>=90&&current+15+t.minutes<=finish){
+      result.push({title:'Pausa',start:current,duration:15});
+      current+=15;work=0;breaks++;
+    }
+    if(current+t.minutes>finish)continue;
+    result.push({title:t.title,start:current,duration:t.minutes,priority:t.priority});
+    current+=t.minutes;work+=t.minutes;
+  }
+  const time=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  $('assistantResult').innerHTML=result.length?`<h3>Tu jornada sugerida</h3>${result.map(x=>`<div class="schedule"><strong>${time(x.start)} – ${time(x.start+x.duration)}</strong><br>${escapeHTML(x.title)} <span class="muted">${x.priority?'· '+x.priority:''}</span></div>`).join('')}<p class="muted">${work} minutos de trabajo · ${breaks} pausas</p>`:'<div class="empty">No hay tareas que entren en este horario.</div>';
+}
+function render(){
+  renderTasks();renderBlocks();renderGoals();
+  const total=tasks.length,done=tasks.filter(t=>t.done).length,pct=total?Math.round(done/total*100):0;
+  $('totalTasks').textContent=total;$('doneTasks').textContent=done;
+  $('pendingTasks').textContent=total-done;$('goalCount').textContent=goals.length;
+  $('homeProgress').style.width=pct+'%';
+  $('progressText').textContent=total?`${pct}% de tus tareas completadas.`:'Todavía no hay tareas registradas.';
+  $('upcoming').innerHTML=tasks.filter(t=>!t.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4).map(t=>`<div class="item"><div class="details"><strong>${escapeHTML(t.title)}</strong><small>${t.date}</small></div></div>`).join('')||'<div class="empty">¡Todo despejado!</div>';
+  $('statDone').textContent=done;$('statRate').textContent=pct+'%';
+  $('statMinutes').textContent=tasks.filter(t=>t.done).reduce((s,t)=>s+t.minutes,0);
+  $('statGoals').textContent=goals.length;
+  $('statsProgress').style.width=pct+'%';$('statsText').textContent=`Completaste ${done} de ${total} tareas.`;
+  $('priorityStats').innerHTML=['Alta','Media','Baja'].map(p=>`<p class="muted">${p}: ${tasks.filter(t=>t.priority===p).length} tareas</p>`).join('');
+}
+$('taskDate').value=today();$('calendarDate').value=today();$('blockDate').value=today();
+render();
+</script>
+</body>
+</html>
