@@ -500,6 +500,175 @@ select:focus {
     flex-basis: 100%;
   }
     }
+  
+/* ===== ORBIT 2.0 · ICE BLUE REDESIGN ===== */
+
+:root {
+  --navy: #10243B;
+  --blue: #559FD4;
+  --sky: #8BD8F5;
+  --lav: #B9E9FA;
+  --bg: #0B1929;
+  --white: #142A40;
+  --muted: #A0B9CE;
+  --line: #29445D;
+  --green: #65C6A0;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .18);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(57,133,184,.13), transparent 35%),
+    var(--bg);
+  color: #E8F5FF;
+}
+
+header {
+  background: rgba(13, 31, 49, .94);
+  border-bottom: 1px solid var(--line);
+}
+
+.logo span {
+  color: var(--sky);
+}
+
+nav button {
+  color: #A5BCD0;
+  border-radius: 12px;
+}
+
+nav button.active,
+nav button:hover {
+  background: #1B3B57;
+  color: var(--sky);
+}
+
+main {
+  padding-top: 32px;
+}
+
+h1, h3 {
+  color: #EAF6FF;
+}
+
+.subtitle, .muted {
+  color: var(--muted);
+}
+
+.card {
+  background: linear-gradient(145deg, #17324B, #12283E);
+  border: 1px solid #294963;
+  border-radius: 19px;
+  box-shadow: var(--shadow);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 32px rgba(0,0,0,.23);
+}
+
+.stat {
+  background: linear-gradient(145deg, #1B3B57, #142D45);
+}
+
+.stat strong {
+  color: #A4E4FF;
+}
+
+.stat small {
+  color: #A9C5DA;
+}
+
+.welcome {
+  background:
+    radial-gradient(circle at 90% 15%, rgba(145,220,255,.22), transparent 32%),
+    linear-gradient(120deg, #15334F, #205477 75%, #327DA5);
+  border: 1px solid rgba(143,215,248,.25);
+  box-shadow: 0 14px 35px rgba(0,0,0,.2);
+}
+
+.welcome::after {
+  color: rgba(196,239,255,.10);
+}
+
+.badge {
+  background: rgba(151,220,250,.16);
+  color: #B8E9FF;
+  border: 1px solid rgba(151,220,250,.2);
+}
+
+.primary {
+  background: linear-gradient(120deg, #3989BD, #75C9ED);
+  color: #092039;
+  box-shadow: 0 5px 17px rgba(81,169,216,.2);
+}
+
+.primary:hover {
+  box-shadow: 0 8px 22px rgba(81,169,216,.3);
+}
+
+.secondary {
+  background: #214663;
+  color: #BCEAFF;
+}
+
+input, select {
+  background: #10263B;
+  border: 1px solid #34536D;
+  color: #E8F5FF;
+}
+
+input::placeholder {
+  color: #819CB3;
+}
+
+input:focus, select:focus {
+  border-color: #80D4F5;
+  box-shadow: 0 0 0 3px rgba(128,212,245,.12);
+}
+
+.item {
+  border-bottom-color: #29445D;
+}
+
+.item small {
+  color: #9DB8CE;
+}
+
+.delete {
+  background: #49313B;
+  color: #F2B5C2;
+}
+
+.progress {
+  background: #29445D;
+}
+
+.progress span {
+  background: linear-gradient(90deg, #4C9BCF, #9BE5FF);
+}
+
+.schedule {
+  background: #1B3B55;
+  border-left-color: #8BD8F5;
+  color: #E6F5FF;
+  border-radius: 12px;
+}
+
+.empty {
+  color: #A0B9CE;
+}
+
+@media(max-width:700px) {
+  .card:hover {
+    transform: none;
+  }
+
+  .welcome {
+    padding: 27px 22px;
+  }
+  }
+    
 </style>
 </head>
 <body>
